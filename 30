@@ -1,0 +1,1159 @@
+https://leetcode.com/problems/two-sum/description/
+import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // Create a hash map to store: <Value, Index>
+        Map<Integer, Integer> map = new HashMap<>();
+        
+        for (int i = 0; i < nums.length; i++) {
+            int complement = target - nums[i];
+            
+            // Check if the complement exists in the map
+            if (map.containsKey(complement)) {
+                // Return the index of the complement and the current index
+                return new int[] { map.get(complement), i };
+            }
+            
+            // Otherwise, add the current number and its index to the map
+            map.put(nums[i], i);
+        }
+        
+        // According to the problem, a solution always exists, 
+        // but we return an empty array or throw an exception as a fallback.
+        throw new IllegalArgumentException("No two sum solution");
+    }
+}
+https://leetcode.com/problems/add-two-numbers/
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        // A dummy head helps us build the new list without special logic for the first node
+        ListNode dummyHead = new ListNode(0);
+        ListNode curr = dummyHead;
+        int carry = 0;
+
+        // Continue loop as long as there are nodes in either list or a carry left over
+        while (l1 != null || l2 != null || carry != 0) {
+            // Get values from nodes, or 0 if we've reached the end of a list
+            int val1 = (l1 != null) ? l1.val : 0;
+            int val2 = (l2 != null) ? l2.val : 0;
+
+            // Calculate sum and update carry
+            int sum = val1 + val2 + carry;
+            carry = sum / 10;
+            
+            // Create the next node in our result list with the single-digit remainder
+            curr.next = new ListNode(sum % 10);
+            curr = curr.next;
+
+            // Move the pointers of l1 and l2 forward if they aren't null
+            if (l1 != null) l1 = l1.next;
+            if (l2 != null) l2 = l2.next;
+        }
+
+        // The actual head of our sum list is the node after our dummy placeholder
+        return dummyHead.next;
+    }
+}
+https://leetcode.com/problems/longest-substring-without-repeating-characters/
+import java.util.HashMap;
+
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int n = s.length();
+        int maxLength = 0;
+        // Map to store: <Character, Last Seen Index>
+        HashMap<Character, Integer> map = new HashMap<>();
+        
+        // 'left' is the start of the current window
+        int left = 0;
+        
+        // 'right' is the end of the current window
+        for (int right = 0; right < n; right++) {
+            char currentChar = s.charAt(right);
+            
+            // If we have seen this character before
+            if (map.containsKey(currentChar)) {
+                /* 
+                   Move the left pointer to the right of the last seen index.
+                   We use Math.max to ensure 'left' never moves backward (in case
+                   the duplicate character is outside the current window).
+                */
+                left = Math.max(map.get(currentChar) + 1, left);
+            }
+            
+            // Update/Put the current character's index in the map
+            map.put(currentChar, right);
+            
+            // Calculate the current window length and update maxLength
+            maxLength = Math.max(maxLength, right - left + 1);
+        }
+        
+        return maxLength;
+    }
+}
+https://leetcode.com/problems/median-of-two-sorted-arrays/
+class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        // Ensure nums1 is the smaller array to minimize binary search range
+        if (nums1.length > nums2.length) {
+            return findMedianSortedArrays(nums2, nums1);
+        }
+
+        int m = nums1.length;
+        int n = nums2.length;
+        int low = 0;
+        int high = m;
+
+        while (low <= high) {
+            // Partition nums1 at index i
+            int i = (low + high) / 2;
+            // Partition nums2 at index j such that left side has (m + n + 1) / 2 elements
+            int j = (m + n + 1) / 2 - i;
+
+            // Values around the partition in nums1
+            int maxLeft1 = (i == 0) ? Integer.MIN_VALUE : nums1[i - 1];
+            int minRight1 = (i == m) ? Integer.MAX_VALUE : nums1[i];
+
+            // Values around the partition in nums2
+            int maxLeft2 = (j == 0) ? Integer.MIN_VALUE : nums2[j - 1];
+            int minRight2 = (j == n) ? Integer.MAX_VALUE : nums2[j];
+
+            if (maxLeft1 <= minRight2 && maxLeft2 <= minRight1) {
+                // Correct partition found!
+                if ((m + n) % 2 == 0) {
+                    // Even total length: average of the two middle elements
+                    return (Math.max(maxLeft1, maxLeft2) + Math.min(minRight1, minRight2)) / 2.0;
+                } else {
+                    // Odd total length: the max of the left side
+                    return (double) Math.max(maxLeft1, maxLeft2);
+                }
+            } else if (maxLeft1 > minRight2) {
+                // i is too far to the right, move left
+                high = i - 1;
+            } else {
+                // i is too far to the left, move right
+                low = i + 1;
+            }
+        }
+
+        return 0.0;
+    }
+}
+https://leetcode.com/problems/longest-palindromic-substring/
+class Solution {
+    public String longestPalindrome(String s) {
+        if (s == null || s.length() < 1) return "";
+        
+        int start = 0;
+        int end = 0;
+
+        for (int i = 0; i < s.length(); i++) {
+            // Case 1: Palindrome with odd length (center is s[i])
+            int len1 = expandAroundCenter(s, i, i);
+            // Case 2: Palindrome with even length (center is between s[i] and s[i+1])
+            int len2 = expandAroundCenter(s, i, i + 1);
+            
+            int len = Math.max(len1, len2);
+            
+            // If we found a longer palindrome, update the start and end pointers
+            if (len > end - start) {
+                // i is the center. We calculate start/end based on length.
+                start = i - (len - 1) / 2;
+                end = i + len / 2;
+            }
+        }
+        
+        // Return the substring using the tracked indices
+        return s.substring(start, end + 1);
+    }
+
+    private int expandAroundCenter(String s, int left, int right) {
+        // Expand as long as characters match and we are within bounds
+        while (left >= 0 && right < s.length() && s.charAt(left) == s.charAt(right)) {
+            left--;
+            right++;
+        }
+        // Return the length of the palindrome found
+        // Length formula: (right - 1) - (left + 1) + 1  => right - left - 1
+        return right - left - 1;
+    }
+}
+https://leetcode.com/problems/zigzag-conversion/
+class Solution {
+    public String convert(String s, int numRows) {
+        // If only one row or string is short, no transformation is needed
+        if (numRows == 1 || s.length() <= numRows) {
+            return s;
+        }
+
+        // Initialize a StringBuilder for each row
+        StringBuilder[] rows = new StringBuilder[numRows];
+        for (int i = 0; i < numRows; i++) {
+            rows[i] = new StringBuilder();
+        }
+
+        int currRow = 0;
+        boolean goingDown = false;
+
+        // Iterate through each character in the input string
+        for (char c : s.toCharArray()) {
+            rows[currRow].append(c);
+
+            // If we are at the top or bottom, we change the direction
+            if (currRow == 0 || currRow == numRows - 1) {
+                goingDown = !goingDown;
+            }
+
+            // Move to the next row based on direction
+            currRow += goingDown ? 1 : -1;
+        }
+
+        // Combine all rows into one final result
+        StringBuilder result = new StringBuilder();
+        for (StringBuilder row : rows) {
+            result.append(row);
+        }
+
+        return result.toString();
+    }
+}
+https://leetcode.com/problems/reverse-integer/
+class Solution {
+    public int reverse(int x) {
+        int rev = 0;
+        while (x != 0) {
+            int pop = x % 10; // Extract the last digit
+            x /= 10;         // Remove the last digit from x
+
+            // Check for positive overflow
+            // Integer.MAX_VALUE is 2147483647
+            if (rev > Integer.MAX_VALUE / 10 || (rev == Integer.MAX_VALUE / 10 && pop > 7)) {
+                return 0;
+            }
+            
+            // Check for negative overflow
+            // Integer.MIN_VALUE is -2147483648
+            if (rev < Integer.MIN_VALUE / 10 || (rev == Integer.MIN_VALUE / 10 && pop < -8)) {
+                return 0;
+            }
+
+            rev = rev * 10 + pop;
+        }
+        return rev;
+    }
+}
+https://leetcode.com/problems/string-to-integer-atoi/
+class Solution {
+    public int myAtoi(String s) {
+        if (s == null || s.length() == 0) return 0;
+
+        int i = 0;
+        int n = s.length();
+
+        // 1. Skip leading whitespace
+        while (i < n && s.charAt(i) == ' ') {
+            i++;
+        }
+
+        // Check if we reached the end of the string after skipping spaces
+        if (i == n) return 0;
+
+        // 2. Handle signedness
+        int sign = 1;
+        if (s.charAt(i) == '-') {
+            sign = -1;
+            i++;
+        } else if (s.charAt(i) == '+') {
+            i++;
+        }
+
+        // 3. Conversion and Overflow handling
+        int res = 0;
+        while (i < n && Character.isDigit(s.charAt(i))) {
+            int digit = s.charAt(i) - '0';
+
+            // Check for overflow before multiplying by 10
+            // Integer.MAX_VALUE is 2147483647
+            if (res > Integer.MAX_VALUE / 10 || (res == Integer.MAX_VALUE / 10 && digit > 7)) {
+                return (sign == 1) ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+            }
+
+            res = res * 10 + digit;
+            i++;
+        }
+
+        return res * sign;
+    }
+}
+https://leetcode.com/problems/palindrome-number/
+class Solution {
+    public boolean isPalindrome(int x) {
+        // Special cases:
+        // As discussed above, when x < 0, x is not a palindrome.
+        // Also if the last digit of the number is 0, for it to be a palindrome,
+        // the first digit of the number also needs to be 0.
+        // Only 0 satisfy this property.
+        if (x < 0 || (x % 10 == 0 && x != 0)) {
+            return false;
+        }
+
+        int revertedNumber = 0;
+        while (x > revertedNumber) {
+            revertedNumber = revertedNumber * 10 + x % 10;
+            x /= 10;
+        }
+
+        // When the length is an odd number, we can get rid of the middle digit by revertedNumber/10
+        // For example when x = 121, at the end of the while loop we get x = 1, revertedNumber = 12,
+        // since the middle digit doesn't matter in palindrome (it will always equal itself), 
+        // we can simply get rid of it.
+        return x == revertedNumber || x == revertedNumber / 10;
+    }
+}
+https://leetcode.com/problems/regular-expression-matching/
+class Solution {
+    public boolean isMatch(String s, String p) {
+        int m = s.length();
+        int n = p.length();
+        
+        // dp[i][j] will be true if s[0..i-1] matches p[0..j-1]
+        boolean[][] dp = new boolean[m + 1][n + 1];
+        
+        // Base case: empty string matches empty pattern
+        dp[0][0] = true;
+        
+        // Handle patterns like a*, a*b*, a*b*c* matching an empty string
+        for (int j = 2; j <= n; j++) {
+            if (p.charAt(j - 1) == '*') {
+                dp[0][j] = dp[0][j - 2];
+            }
+        }
+        
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                char sc = s.charAt(i - 1);
+                char pc = p.charAt(j - 1);
+                
+                if (pc == '.' || pc == sc) {
+                    // Current characters match, look at the diagonal (previous match)
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else if (pc == '*') {
+                    // Two choices for '*':
+                    
+                    // 1. Treat '*' as zero occurrences of the preceding element
+                    // We look 2 steps back in the pattern
+                    dp[i][j] = dp[i][j - 2];
+                    
+                    // 2. Treat '*' as one or more occurrences
+                    // This is only possible if the preceding pattern character 
+                    // matches the current string character
+                    char prevChar = p.charAt(j - 2);
+                    if (prevChar == '.' || prevChar == sc) {
+                        // dp[i-1][j] means we keep the pattern pointer at '*' 
+                        // but move the string pointer forward
+                        dp[i][j] = dp[i][j] || dp[i - 1][j];
+                    }
+                }
+            }
+        }
+        
+        return dp[m][n];
+    }
+}
+https://leetcode.com/problems/container-with-most-water/
+class Solution {
+    public int maxArea(int[] height) {
+        int maxArea = 0;
+        int left = 0;
+        int right = height.length - 1;
+
+        while (left < right) {
+            // The height of the water is determined by the shorter of the two lines
+            int currentHeight = Math.min(height[left], height[right]);
+            
+            // Width is the distance between the two pointers
+            int currentWidth = right - left;
+            
+            // Calculate area and update maxArea if the current one is larger
+            int currentArea = currentHeight * currentWidth;
+            maxArea = Math.max(maxArea, currentArea);
+
+            // Move the pointer that points to the shorter line
+            // because the shorter line is the bottleneck.
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+
+        return maxArea;
+    }
+}
+https://leetcode.com/problems/integer-to-roman/
+class Solution {
+    public String intToRoman(int num) {
+        // Parallel arrays representing values and their Roman symbols
+        // Sorted from largest to smallest
+        int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+        String[] symbols = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+
+        StringBuilder result = new StringBuilder();
+
+        // Loop through the values
+        for (int i = 0; i < values.length; i++) {
+            // While the current value can be subtracted from num
+            while (num >= values[i]) {
+                num -= values[i];
+                result.append(symbols[i]);
+            }
+        }
+
+        return result.toString();
+    }
+}
+https://leetcode.com/problems/roman-to-integer/
+class Solution {
+    public int romanToInt(String s) {
+        int total = 0;
+        int n = s.length();
+        
+        for (int i = 0; i < n; i++) {
+            int currentVal = getValue(s.charAt(i));
+            
+            // Check if the next character exists and is larger than the current one
+            if (i + 1 < n) {
+                int nextVal = getValue(s.charAt(i + 1));
+                
+                if (currentVal < nextVal) {
+                    // Subtraction case (e.g., IV, IX, XL)
+                    total -= currentVal;
+                } else {
+                    // Normal addition case
+                    total += currentVal;
+                }
+            } else {
+                // Last character is always added
+                total += currentVal;
+            }
+        }
+        
+        return total;
+    }
+
+    // Helper method to map characters to their integer values
+    private int getValue(char c) {
+        switch (c) {
+            case 'I': return 1;
+            case 'V': return 5;
+            case 'X': return 10;
+            case 'L': return 50;
+            case 'C': return 100;
+            case 'D': return 500;
+            case 'M': return 1000;
+            default: return 0;
+        }
+    }
+}
+https://leetcode.com/problems/longest-common-prefix/
+import java.util.Arrays;
+
+class Solution {
+    public String longestCommonPrefix(String[] strs) {
+        if (strs == null || strs.length == 0) {
+            return "";
+        }
+
+        // Sort the array alphabetically
+        Arrays.sort(strs);
+
+        // Get the first and last strings after sorting
+        String first = strs[0];
+        String last = strs[strs.length - 1];
+        int i = 0;
+
+        // Compare characters of the first and last strings
+        while (i < first.length() && i < last.length()) {
+            if (first.charAt(i) == last.charAt(i)) {
+                i++;
+            } else {
+                break;
+            }
+        }
+
+        // The substring from 0 to i is the common prefix
+        return first.substring(0, i);
+    }
+}
+https://leetcode.com/problems/3sum/
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        List<List<Integer>> result = new ArrayList<>();
+        
+        // 1. Sort the array
+        Arrays.sort(nums);
+        
+        for (int i = 0; i < nums.length - 2; i++) {
+            // Optimization: Since it's sorted, if nums[i] > 0, 
+            // no three numbers can sum to 0.
+            if (nums[i] > 0) break;
+
+            // 2. Skip duplicate values for the first element
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            
+            int left = i + 1;
+            int right = nums.length - 1;
+            
+            while (left < right) {
+                int sum = nums[i] + nums[left] + nums[right];
+                
+                if (sum == 0) {
+                    // Found a triplet
+                    result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                    
+                    // 3. Skip duplicates for the second and third elements
+                    while (left < right && nums[left] == nums[left + 1]) left++;
+                    while (left < right && nums[right] == nums[right - 1]) right--;
+                    
+                    // Move pointers after finding a result
+                    left++;
+                    right--;
+                } else if (sum < 0) {
+                    // Sum too small, move left pointer right
+                    left++;
+                } else {
+                    // Sum too large, move right pointer left
+                    right--;
+                }
+            }
+        }
+        
+        return result;
+    }
+}
+https://leetcode.com/problems/3sum-closest/
+import java.util.Arrays;
+
+class Solution {
+    public int threeSumClosest(int[] nums, int target) {
+        // 1. Sort the array to use two pointers
+        Arrays.sort(nums);
+        
+        // Initialize closestSum with the sum of the first triplet
+        int closestSum = nums[0] + nums[1] + nums[2];
+        
+        for (int i = 0; i < nums.length - 2; i++) {
+            int left = i + 1;
+            int right = nums.length - 1;
+            
+            while (left < right) {
+                int currentSum = nums[i] + nums[left] + nums[right];
+                
+                // If we find an exact match, return it immediately
+                if (currentSum == target) {
+                    return currentSum;
+                }
+                
+                // 2. Update closestSum if the current triplet is closer to target
+                if (Math.abs(target - currentSum) < Math.abs(target - closestSum)) {
+                    closestSum = currentSum;
+                }
+                
+                // 3. Move pointers based on the sum
+                if (currentSum < target) {
+                    left++; // Need a larger sum
+                } else {
+                    right--; // Need a smaller sum
+                }
+            }
+        }
+        
+        return closestSum;
+    }
+}
+https://leetcode.com/problems/letter-combinations-of-a-phone-number/
+import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    // Mapping of digits to letters
+    private static final String[] KEYPAD = {
+        "",     // 0
+        "",     // 1
+        "abc",  // 2
+        "def",  // 3
+        "ghi",  // 4
+        "jkl",  // 5
+        "mno",  // 6
+        "pqrs", // 7
+        "tuv",  // 8
+        "wxyz"  // 9
+    };
+
+    public List<String> letterCombinations(String digits) {
+        List<String> result = new ArrayList<>();
+        
+        // Edge case: empty input
+        if (digits == null || digits.length() == 0) {
+            return result;
+        }
+
+        backtrack(result, new StringBuilder(), digits, 0);
+        return result;
+    }
+
+    private void backtrack(List<String> result, StringBuilder current, String digits, int index) {
+        // Base case: if the current combination is complete
+        if (index == digits.length()) {
+            result.add(current.toString());
+            return;
+        }
+
+        // Get letters corresponding to the current digit
+        String letters = KEYPAD[digits.charAt(index) - '0'];
+        
+        for (char c : letters.toCharArray()) {
+            current.append(c);             // 1. Choose a letter
+            backtrack(result, current, digits, index + 1); // 2. Recurse to next digit
+            current.deleteCharAt(current.length() - 1);    // 3. Backtrack (remove letter)
+        }
+    }
+}
+https://leetcode.com/problems/4sum/
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+class Solution {
+    public List<List<Integer>> fourSum(int[] nums, int target) {
+        List<List<Integer>> result = new ArrayList<>();
+        int n = nums.length;
+        if (n < 4) return result;
+
+        // 1. Sort the array
+        Arrays.sort(nums);
+
+        for (int i = 0; i < n - 3; i++) {
+            // Skip duplicates for the first number
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+            // Optimization: If the smallest 4 numbers are > target, no need to continue
+            if ((long) nums[i] + nums[i + 1] + nums[i + 2] + nums[i + 3] > target) break;
+            // Optimization: If nums[i] + the 3 largest numbers < target, skip this i
+            if ((long) nums[i] + nums[n - 3] + nums[n - 2] + nums[n - 1] < target) continue;
+
+            for (int j = i + 1; j < n - 2; j++) {
+                // Skip duplicates for the second number
+                if (j > i + 1 && nums[j] == nums[j - 1]) continue;
+
+                // Optimization: Smallest sum with current i, j
+                if ((long) nums[i] + nums[j] + nums[j + 1] + nums[j + 2] > target) break;
+                // Optimization: Largest sum with current i, j
+                if ((long) nums[i] + nums[j] + nums[n - 2] + nums[n - 1] < target) continue;
+
+                int left = j + 1;
+                int right = n - 1;
+
+                while (left < right) {
+                    long sum = (long) nums[i] + nums[j] + nums[left] + nums[right];
+
+                    if (sum == target) {
+                        result.add(Arrays.asList(nums[i], nums[j], nums[left], nums[right]));
+                        
+                        // Skip duplicates for the third and fourth numbers
+                        while (left < right && nums[left] == nums[left + 1]) left++;
+                        while (left < right && nums[right] == nums[right - 1]) right--;
+                        
+                        left++;
+                        right--;
+                    } else if (sum < target) {
+                        left++;
+                    } else {
+                        right--;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
+https://leetcode.com/problems/remove-nth-node-from-end-of-list/
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        // Create a dummy node to simplify edge cases (like removing the head)
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        
+        ListNode fast = dummy;
+        ListNode slow = dummy;
+        
+        // 1. Move the fast pointer n steps forward
+        for (int i = 0; i < n; i++) {
+            fast = fast.next;
+        }
+        
+        // 2. Move both until fast reaches the last node
+        while (fast.next != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+        
+        // 3. slow.next is the node to be removed
+        // Skip it by pointing to the node after it
+        slow.next = slow.next.next;
+        
+        // Return the actual head (which is dummy.next)
+        return dummy.next;
+    }
+}
+https://leetcode.com/problems/valid-parentheses/
+import java.util.Stack;
+
+class Solution {
+    public boolean isValid(String s) {
+        Stack<Character> stack = new Stack<>();
+
+        for (char c : s.toCharArray()) {
+            // If it's an opening bracket, push to stack
+            if (c == '(' || c == '{' || c == '[') {
+                stack.push(c);
+            } 
+            // If it's a closing bracket
+            else {
+                // If stack is empty, there's no opening bracket to match
+                if (stack.isEmpty()) {
+                    return false;
+                }
+                
+                char top = stack.pop();
+                
+                // Check if the popped opening bracket matches the current closer
+                if (c == ')' && top != '(') return false;
+                if (c == '}' && top != '{') return false;
+                if (c == ']' && top != '[') return false;
+            }
+        }
+
+        // If the stack is empty, all brackets were matched correctly
+        return stack.isEmpty();
+    }
+}
+
+https://leetcode.com/problems/merge-two-sorted-lists/
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        // Create a dummy node to act as the starting point
+        ListNode dummy = new ListNode(0);
+        ListNode current = dummy;
+
+        // Traverse both lists as long as both have nodes
+        while (list1 != null && list2 != null) {
+            if (list1.val <= list2.val) {
+                // Attach list1 node and move list1 forward
+                current.next = list1;
+                list1 = list1.next;
+            } else {
+                // Attach list2 node and move list2 forward
+                current.next = list2;
+                list2 = list2.next;
+            }
+            // Move the current pointer forward in the merged list
+            current = current.next;
+        }
+
+        // After the loop, one list might still have remaining nodes
+        // Since the lists are sorted, we just attach the rest of the non-empty list
+        if (list1 != null) {
+            current.next = list1;
+        } else if (list2 != null) {
+            current.next = list2;
+        }
+
+        // The actual head is the node after the dummy
+        return dummy.next;
+    }
+}
+https://leetcode.com/problems/generate-parentheses/
+import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List<String> generateParenthesis(int n) {
+        List<String> result = new ArrayList<>();
+        // Start the backtracking process with 0 open and 0 closed brackets
+        backtrack(result, new StringBuilder(), 0, 0, n);
+        return result;
+    }
+
+    private void backtrack(List<String> result, StringBuilder current, int open, int close, int n) {
+        // Base case: If the current string length is 2*n, we found a valid combination
+        if (current.length() == n * 2) {
+            result.add(current.toString());
+            return;
+        }
+
+        // Rule 1: We can always add an '(' if we haven't reached the limit n
+        if (open < n) {
+            current.append("(");
+            backtrack(result, current, open + 1, close, n);
+            current.deleteCharAt(current.length() - 1); // Backtrack: remove the last char
+        }
+
+        // Rule 2: We can only add a ')' if it won't exceed the number of '('
+        if (close < open) {
+            current.append(")");
+            backtrack(result, current, open, close + 1, n);
+            current.deleteCharAt(current.length() - 1); // Backtrack: remove the last char
+        }
+    }
+}
+https://leetcode.com/problems/merge-k-sorted-lists/
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+import java.util.PriorityQueue;
+
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) return null;
+
+        // 1. Create a Min-Heap (PriorityQueue)
+        // We compare ListNode objects based on their integer value (val)
+        PriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> a.val - b.val);
+
+        // 2. Add the head of each non-empty linked list into the heap
+        for (ListNode list : lists) {
+            if (list != null) {
+                pq.add(list);
+            }
+        }
+
+        // 3. Create a dummy node to build the result list
+        ListNode dummy = new ListNode(0);
+        ListNode current = dummy;
+
+        // 4. While the heap is not empty, extract the smallest element
+        while (!pq.isEmpty()) {
+            ListNode smallestNode = pq.poll();
+            current.next = smallestNode;
+            current = current.next;
+
+            // 5. If the extracted node has a next node, add it to the heap
+            if (smallestNode.next != null) {
+                pq.add(smallestNode.next);
+            }
+        }
+
+        return dummy.next;
+    }
+}
+https://leetcode.com/problems/swap-nodes-in-pairs/
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+        // Create a dummy node that points to the head
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode prev = dummy;
+
+        // Ensure there are at least two nodes left to swap
+        while (prev.next != null && prev.next.next != null) {
+            // Identify the two nodes to be swapped
+            ListNode first = prev.next;
+            ListNode second = prev.next.next;
+
+            // Step 1: Point first node to the node after the second node
+            first.next = second.next;
+            
+            // Step 2: Point second node back to the first node
+            second.next = first;
+            
+            // Step 3: Connect the previous part of the list to the new second node
+            prev.next = second;
+
+            // Step 4: Move prev pointer two steps forward (to the swapped 'first' node)
+            prev = first;
+        }
+
+        return dummy.next;
+    }
+}
+https://leetcode.com/problems/reverse-nodes-in-k-group/
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        if (head == null || k == 1) return head;
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        
+        ListNode groupPrev = dummy;
+
+        while (true) {
+            // 1. Find the kth node from groupPrev
+            ListNode kth = getKth(groupPrev, k);
+            if (kth == null) break; // Not enough nodes left to reverse
+
+            ListNode groupNext = kth.next;
+
+            // 2. Reverse the group
+            // 'prev' starts as the node after the group to connect the tail automatically
+            ListNode prev = kth.next; 
+            ListNode curr = groupPrev.next;
+            
+            while (curr != groupNext) {
+                ListNode tmp = curr.next;
+                curr.next = prev;
+                prev = curr;
+                curr = tmp;
+            }
+
+            // 3. Connect groupPrev to the new head of the reversed group
+            ListNode tmp = groupPrev.next; // This is the old head, now the new tail
+            groupPrev.next = kth;
+            groupPrev = tmp; // Move groupPrev to the end of the reversed group
+        }
+
+        return dummy.next;
+    }
+
+    private ListNode getKth(ListNode curr, int k) {
+        while (curr != null && k > 0) {
+            curr = curr.next;
+            k--;
+        }
+        return curr;
+    }
+}
+https://leetcode.com/problems/remove-duplicates-from-sorted-array/
+class Solution {
+    public int removeDuplicates(int[] nums) {
+        // Edge case: if the array is empty, return 0
+        if (nums.length == 0) return 0;
+
+        // 'i' is the slow pointer
+        int i = 0;
+
+        // 'j' is the fast pointer
+        for (int j = 1; j < nums.length; j++) {
+            // If we find a new unique element
+            if (nums[j] != nums[i]) {
+                i++; // Move the slow pointer
+                nums[i] = nums[j]; // Update the next unique position with the new value
+            }
+        }
+
+        // The number of unique elements is index + 1
+        return i + 1;
+    }
+}
+
+https://leetcode.com/problems/remove-element/
+class Solution {
+    public int removeElement(int[] nums, int val) {
+        // k tracks the position for the next element not equal to val
+        int k = 0;
+        
+        for (int i = 0; i < nums.length; i++) {
+            // If the current element is not the one we want to remove
+            if (nums[i] != val) {
+                // Move it to the 'k' position
+                nums[k] = nums[i];
+                // Increment k to prepare for the next valid element
+                k++;
+            }
+        }
+        
+        // k is the total count of elements not equal to val
+        return k;
+    }
+}
+https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/
+class Solution {
+    public int strStr(String haystack, String needle) {
+        int hLen = haystack.length();
+        int nLen = needle.length();
+
+        // If needle is empty, return 0 (as per standard library behavior)
+        if (nLen == 0) return 0;
+
+        // Iterate through haystack. We only need to go up to (hLen - nLen)
+        for (int i = 0; i <= hLen - nLen; i++) {
+            // Check every character starting from i
+            for (int j = 0; j < nLen; j++) {
+                if (haystack.charAt(i + j) != needle.charAt(j)) {
+                    break; // Mismatch found, move to next i
+                }
+                
+                // If we reached the end of the needle without a mismatch
+                if (j == nLen - 1) {
+                    return i;
+                }
+            }
+        }
+
+        return -1;
+    }
+}
+https://leetcode.com/problems/divide-two-integers/
+class Solution {
+    public int divide(int dividend, int divisor) {
+        // Special case: overflow
+        if (dividend == Integer.MIN_VALUE && divisor == -1) {
+            return Integer.MAX_VALUE;
+        }
+
+        // Determine the sign of the result
+        boolean isNegative = (dividend < 0) ^ (divisor < 0);
+
+        // Use long to prevent overflow during absolute value conversion
+        long lDividend = Math.abs((long) dividend);
+        long lDivisor = Math.abs((long) divisor);
+
+        int quotient = 0;
+
+        // Iterate while the dividend is greater than or equal to the divisor
+        while (lDividend >= lDivisor) {
+            long tempDivisor = lDivisor;
+            long multiple = 1;
+
+            // Double the divisor and the multiple as long as it fits into the dividend
+            // (Using bitwise shift left << 1 is equivalent to multiplying by 2)
+            while (lDividend >= (tempDivisor << 1)) {
+                tempDivisor <<= 1;
+                multiple <<= 1;
+            }
+
+            // Subtract the largest found multiple from dividend
+            lDividend -= tempDivisor;
+            // Add the multiple to the quotient
+            quotient += multiple;
+        }
+
+        return isNegative ? -quotient : quotient;
+    }
+}
+https://leetcode.com/problems/substring-with-concatenation-of-all-words/
+import java.util.*;
+
+class Solution {
+    public List<Integer> findSubstring(String s, String[] words) {
+        List<Integer> result = new ArrayList<>();
+        if (s == null || s.length() == 0 || words == null || words.length == 0) {
+            return result;
+        }
+
+        int n = s.length();
+        int numWords = words.length;
+        int wordLen = words[0].length();
+        int totalLen = numWords * wordLen;
+
+        // 1. Build frequency map of the words
+        Map<String, Integer> wordMap = new HashMap<>();
+        for (String word : words) {
+            wordMap.put(word, wordMap.getOrDefault(word, 0) + 1);
+        }
+
+        // 2. Iterate through each possible starting offset
+        for (int i = 0; i < wordLen; i++) {
+            int left = i;
+            int right = i;
+            int count = 0;
+            Map<String, Integer> currentMap = new HashMap<>();
+
+            // 3. Slide the window
+            while (right + wordLen <= n) {
+                String word = s.substring(right, right + wordLen);
+                right += wordLen;
+
+                if (wordMap.containsKey(word)) {
+                    currentMap.put(word, currentMap.getOrDefault(word, 0) + 1);
+                    count++;
+
+                    // If we have more of 'word' than required, shrink from the left
+                    while (currentMap.get(word) > wordMap.get(word)) {
+                        String leftWord = s.substring(left, left + wordLen);
+                        currentMap.put(leftWord, currentMap.get(leftWord) - 1);
+                        count--;
+                        left += wordLen;
+                    }
+
+                    // If window size matches totalLen (or count matches numWords)
+                    if (count == numWords) {
+                        result.add(left);
+                    }
+                } else {
+                    // Not a valid word, reset the window
+                    currentMap.clear();
+                    count = 0;
+                    left = right;
+                }
+            }
+        }
+
+        return result;
+    }
+}
